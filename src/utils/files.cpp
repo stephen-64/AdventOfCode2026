@@ -13,6 +13,7 @@ std::string readFileContents(const char *fileName) {
       fileContents.append("\r\n");
     }
   }
+  fileStream.close();
   return fileContents;
 }
 

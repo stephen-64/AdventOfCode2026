@@ -1,24 +1,60 @@
 #include "files.hpp"
 #include <cstdio>
-#include <unordered_map>
+#include <functional>
+#include <map>
 
-std::unordered_map<int, int> id_count_map;
-
-void fillCountMap(std::unordered_map<int, int> mapToFill,
-                  std::string contentsToAdd);
+std::multimap<int, int, std::greater<>> idCountMap;
 
 int main(int argc, char **argv) {
-  if (argc > 1) {
+  std::printf("%s\n", argv[1]);
+  if (argc > 0) {
     std::string file = readFileContents(argv[1]);
-    std::printf(file.c_str());
+    // std::printf(file.c_str());
     std::vector<std::string> splitFile =
         convertFileContentsToVector(file, '\n');
     for (std::string fileLine : splitFile) {
       int number = std::stoi(fileLine);
-      if (id_count_map.count(number) < 0) {
-        id_count_map[number] = 0;
+      bool needsInsertion = true;
+      for (auto mapIt = idCountMap.begin(); mapIt != idCountMap.end();
+           ++mapIt) {
+        if (mapIt->second == number) {
+          int currentValue = mapIt->first;
+          currentValue++;
+          idCountMap.insert({currentValue, mapIt->second});
+          idCountMap.erase(mapIt);
+          needsInsertion = false;
+          break;
+        }
       }
-      id_count_map[number]++;
+      if (needsInsertion) {
+        idCountMap.insert({1, number});
+      }
+    }
+    // for (auto mapIt = idCountMap.begin(); mapIt != idCountMap.end(); mapIt++)
+    // {
+    //   std::printf("Number: %d, Count %d\n", mapIt->second, mapIt->first);
+    // }
+    if (idCountMap.size() >= 3) {
+      auto mapIt = idCountMap.begin();
+      int firstId = mapIt->second;
+      ++mapIt;
+      int secondId = mapIt->second;
+      ++mapIt;
+      int thirdId = mapIt->second;
+      int multi = firstId * secondId * thirdId;
+      std::printf(
+          "The top three Id's are: %d, %d, %d, when multiplied gives: %d\n",
+          firstId, secondId, thirdId, multi);
+      mapIt = --idCountMap.end();
+      firstId = mapIt->second;
+      --mapIt;
+      secondId = mapIt->second;
+      --mapIt;
+      thirdId = mapIt->second;
+      multi = firstId * secondId * thirdId;
+      std::printf(
+          "The bottom three Id's are: %d, %d, %d, when multiplied gives: %d\n",
+          firstId, secondId, thirdId, multi);
     }
     return 0;
   }
