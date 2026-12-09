@@ -6,8 +6,8 @@
 std::multimap<int, int, std::greater<>> idCountMap;
 
 int main(int argc, char **argv) {
-  std::printf("%s\n", argv[1]);
   if (argc > 0) {
+    std::printf("%s\n", argv[1]);
     std::string file = readFileContents(argv[1]);
     // std::printf(file.c_str());
     std::vector<std::string> splitFile =

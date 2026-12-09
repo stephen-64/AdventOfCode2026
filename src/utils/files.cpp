@@ -1,4 +1,6 @@
 #include "files.hpp"
+#include <algorithm>
+#include <cctype>
 #include <fstream>
 #include <sstream>
 
@@ -17,6 +19,8 @@ std::string readFileContents(const char *fileName) {
   return fileContents;
 }
 
+bool onlyAlphaNumbericPredicate(char c) { return !std::isalnum(c); }
+
 std::vector<std::string> convertFileContentsToVector(std::string fileContents,
                                                      char toSplit) {
   std::vector<std::string> returnVector = std::vector<std::string>();
@@ -25,6 +29,9 @@ std::vector<std::string> convertFileContentsToVector(std::string fileContents,
   std::string resultsHolder;
 
   while (std::getline(stringStream, resultsHolder, toSplit)) {
+    auto filteredResultsIter = std::remove_if(
+        resultsHolder.begin(), resultsHolder.end(), onlyAlphaNumbericPredicate);
+    resultsHolder.erase(filteredResultsIter, resultsHolder.end());
     returnVector.push_back(resultsHolder);
   }
 
